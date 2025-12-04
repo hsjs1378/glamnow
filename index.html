@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>GLAMNOW - 프리런칭 랜딩 + AI 체험</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="글램나우 프리런칭 랜딩 페이지 - 네일 예약과 AI 네일 체험을 한 번에." />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f5f5f5;
+      --text-main: #111111;
+      --text-sub: #6b6b6b;
+      --border: #e5e5e5;
+      --accent: #111111;
+      --radius-lg: 26px;
+      --radius-full: 999px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Pretendard', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      scroll-behavior: smooth;
+      overscroll-behavior: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 상단 고정 네비 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(229,229,229,0.9);
+      font-size: 12px;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      color: var(--text-sub);
+    }
+
+    .nav-links a {
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    /* 풀페이지 스냅 컨테이너 */
+    .snap-container {
+      position: relative;
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    section {
+      scroll-snap-align: start;
+      height: 100vh;
+      padding: 80px 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 섹션별 살짝 다른 배경 (그래도 흑백 느낌 유지) */
+    #s1 { background: #ffffff; }
+    #s2 { background: #f7f7f7; }
+    #s3 { background: #ffffff; }
+    #s4 { background: #f6f6f6; }
+
+    .section-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    /* 섹션마다 가끔 좌우 반전 */
+    .section-inner.reverse {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    /* ✅ 모바일(폰) 전용 레이아웃: 767px 이하 */
+    @media (max-width: 767px) {
+      .section-inner,
+      .section-inner.reverse {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+      }
+
+      section {
+        padding-top: 90px;
+      }
+
+      /* 모바일에서는 오른쪽 이미지 영역 숨기기 */
+      .visual-panel {
+        display: none;
+      }
+
+      /* 텍스트 블록 폭 제한 + 가운데 정렬 느낌 */
+      .section-inner > div {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .pill {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-title,
+      .section-heading,
+      .section-sub,
+      .hero-sub,
+      .hero-note,
+      .small-foot {
+        text-align: center;
+      }
+
+      /* 버튼 가운데 정렬 */
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      /* 박스형 컴포넌트도 가운데로 */
+      .experience-box,
+      .form-block {
+        margin: 0 auto;
+      }
+    }
+
+    /* 공통 텍스트 스타일 */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.7);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #00c853;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.4vw, 34px);
+      line-height: 1.2;
+      margin: 4px 0 10px;
+    }
+
+    .hero-highlight {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .hero-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 10px;
+    }
+
+    .section-heading {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+
+    /* 버튼 */
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border-radius: var(--radius-full);
+      padding: 10px 20px;
+      border: none;
+      background: #111111;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover {
+      background: #000000;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border-radius: var(--radius-full);
+      padding: 9px 17px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f2f2f2;
+    }
+
+    /* 큰 그래픽 패널 (섹션마다 공통) */
+    .visual-panel {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #f0f0f0;
+      padding: 16px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      min-height: 260px;
+    }
+
+    @media (max-width: 960px) {
+      .visual-panel {
+        min-height: 220px;
+      }
+    }
+
+    .visual-bg-circle {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, rgba(0,0,0,0.06), transparent 60%);
+      top: -80px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .visual-inner-frame {
+      position: relative;
+      z-index: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      margin: auto;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.14);
+    }
+
+    .visual-inner-frame img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .visual-caption {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .visual-caption span:first-child {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .caption-tag {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    /* FEATURES 타일 */
+    .feature-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .feature-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .feature-label {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      color: #444444;
+      flex-shrink: 0;
+    }
+
+    /* AI 체험 박스 */
+    .experience-box {
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px 12px;
+      background: #f9f9f9;
+      max-width: 540px;
+    }
+
+    .experience-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .experience-header h3 {
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .experience-header p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 740px) {
+      .steps {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .step {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 8px 8px;
+      background: #ffffff;
+    }
+
+    .step-title {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-title span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      font-size: 11px;
+      background: #ffffff;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border 0.12s ease;
+    }
+
+    .chip:hover {
+      background: #f1f1f1;
+    }
+
+    .chip.selected {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      margin-right: 4px;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    .swatch-row .chip {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .swatch.nude { background: #e0c0a4; }
+    .swatch.cool { background: #c0c5d8; }
+    .swatch.dark { background: #413635; }
+    .swatch.mix  { background: linear-gradient(135deg, #e0c0a4 0, #c0c5d8 50%, #413635 100%); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-text {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .result {
+      border-radius: 14px;
+      border: 1px dashed #d4d4d4;
+      padding: 9px;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: 100px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      min-height: 90px;
+    }
+
+    @media (max-width: 640px) {
+      .result {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .result-img-wrap {
+      border-radius: 11px;
+      overflow: hidden;
+      background: #f2f2f2;
+    }
+
+    .result-img-wrap img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .result-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .result-body-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .result-body-text {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    /* WAITLIST 폼 */
+    .form-block {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 16px 14px;
+      background: #ffffff;
+      max-width: 520px;
+    }
+
+    .question-block {
+      margin-bottom: 12px;
+    }
+
+    .question-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12px;
+    }
+
+    .radio-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    textarea,
+    input[type="email"],
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12px;
+      resize: vertical;
+      background: #f9f9f9;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #111111;
+    }
+
+    .form-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.6;
+    }
+
+    .submit-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .submit-status {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .small-foot {
+      margin-top: 12px;
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 고정 헤더 -->
+  <header>
+    <div class="logo">GLAMNOW</div>
+    <nav class="nav-links">
+      <a onclick="scrollToSection('s1')">MAIN</a>
+      <a onclick="scrollToSection('s2')">FEATURES</a>
+      <a onclick="scrollToSection('s3')">AI</a>
+      <a onclick="scrollToSection('s4')">ALERT</a>
+    </nav>
+  </header>
+
+  <!-- 풀페이지 스냅 영역 -->
+  <div class="snap-container">
+    <!-- SECTION 1: MAIN -->
+    <section id="s1">
+      <div class="section-inner">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            프리런칭 · 네일 예약 서비스
+          </div>
+          <h1 class="hero-title">
+            오늘 네일하고 싶을 때,<br/>
+            <span class="hero-highlight">“지금 가능한 샵”</span>만 보고 싶다면.
+          </h1>
+          <p class="hero-sub">
+            인스타 DM, 카톡 문의로 계속 왔다 갔다 하지 않아도 돼요.<br/>
+            시간·위치·예산만 정하면, 가능한 네일샵만 한 번에 모아주는 서비스입니다.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn-primary" onclick="scrollToSection('s4')">출시 알림 먼저 받기</button>
+            <button class="btn-secondary" onclick="scrollToSection('s3')">AI 네일 무드 체험하기</button>
+          </div>
+          <div class="hero-note">
+            * 이 페이지는 실제 서비스 출시 전, 관심 사용자를 모으기 위한 데모 랜딩 페이지입니다.
+          </div>
+        </div>
+
+        <div class="visual-panel">
+          <div class="visual-bg-circle"></div>
+          <div class="visual-inner-frame">
+            <!-- TODO: 메인 앱 목업 이미지로 교체 -->
+            <img src="섹션 1.jpg" alt="글램나우 메인 앱 화면 예시" />
+            <div class="visual-caption">
+              <span>오늘 가능한 네일샵 리스트 예시</span>
+              <span class="caption-tag">Mockup</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FEATURES -->
+    <section id="s2">
+      <div class="section-inner reverse">
+        <div>
+          <h2 class="section-heading">글램나우가 줄여주는 것들</h2>
+          <p class="section-sub">
+            “어디 갈지 고르기”에만 집중할 수 있도록,<br/>
+            예약 과정에서 쓸데없이 드는 시간들을 대신 줄여줍니다.
+          </p>
+
+          <div class="feature-row">
+            <div class="feature-line">
+              <span class="feature-label">기능 01</span>
+              <span>여러 네일샵의 <b>이달의 아트</b>를 한 번에 모아서, 한 화면에서 비교할 수 있게 합니다.</span>
+            </div>
+            <div class="feature-line">
+              <span class="feature-label">기능 02</span>
+              <span>가고 싶은 샵을 찜해 두면, <b>취소 자리</b>가 생길 때 바로 알림을 보내줍니다.</span>
+            </div>
+            <div class="feature-line">
+              <span class="feature-label">기능 03</span>
+              <span><b>위치·시간·예산</b>만 설정하면, 조건에 맞는 샵을 추천하고 이후 자동 예약 흐름까지 이어질 수 있도록 설계 중입니다.</span>
+            </div>
+          </div>
+
+          <div class="hero-note">
+            DM·카톡으로 “언제 가능하세요?”를 여러 번 주고받지 않아도 되는 상태를 목표로 하고 있어요.
+          </div>
+        </div>
+
+        <div class="visual-panel">
+          <div class="visual-bg-circle"></div>
+          <div class="visual-inner-frame">
+            <!-- TODO: 여러 카드가 보이는 리스트형 UI 이미지로 교체 -->
+            <img src="섹션 2.jpg" alt="네일샵과 이달의 아트 리스트 예시" />
+            <div class="visual-caption">
+              <span>네일샵 추천 화면 콘셉트</span>
+              <span class="caption-tag">Concept</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AI EXPERIENCE -->
+    <section id="s3">
+      <div class="section-inner">
+        <div>
+          <h2 class="section-heading">AI로 먼저 네일 무드를 그려보기</h2>
+          <p class="section-sub">
+            색감·길이·무드 세 가지만 골라서,<br/>
+            대략 어떤 느낌일지 화면만 구성하였습니다.
+          </p>
+
+          <div class="experience-box">
+            <div class="experience-header">
+              <h3>나에게 어울리는 조합 테스트</h3>
+              <p>예시 화면으로, 실제 작동하지는 않습니다.</p>
+            </div>
+
+            <div class="steps">
+              <!-- STEP 1 -->
+              <div class="step" data-step="color">
+                <div class="step-title"><span>1</span> 색감</div>
+                <div class="chip-row swatch-row">
+                  <button type="button" class="chip" data-group="color" data-value="nude">
+                    <span class="swatch nude"></span>누드/시럽
+                  </button>
+                  <button type="button" class="chip" data-group="color" data-value="cool">
+                    <span class="swatch cool"></span>쿨/그레이
+                  </button>
+                  <button type="button" class="chip" data-group="color" data-value="dark">
+                    <span class="swatch dark"></span>딥/다크
+                  </button>
+                  <button type="button" class="chip" data-group="color" data-value="mix">
+                    <span class="swatch mix"></span>믹스 포인트
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 2 -->
+              <div class="step" data-step="length">
+                <div class="step-title"><span>2</span> 길이</div>
+                <div class="chip-row">
+                  <button type="button" class="chip" data-group="length" data-value="short">짧게</button>
+                  <button type="button" class="chip" data-group="length" data-value="medium">중간</button>
+                  <button type="button" class="chip" data-group="length" data-value="long">길게</button>
+                </div>
+              </div>
+
+              <!-- STEP 3 -->
+              <div class="step" data-step="mood">
+                <div class="step-title"><span>3</span> 무드</div>
+                <div class="chip-row">
+                  <button type="button" class="chip" data-group="mood" data-value="daily">데일리</button>
+                  <button type="button" class="chip" data-group="mood" data-value="point">포인트</button>
+                  <button type="button" class="chip" data-group="mood" data-value="office">오피스</button>
+                  <button type="button" class="chip" data-group="mood" data-value="minimal">미니멀</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn-primary" id="generateBtn">
+                이 조합으로 예시 보기
+              </button>
+              <div class="btn-text" id="statusText">
+                색감·길이·무드를 모두 선택해 주세요.
+              </div>
+            </div>
+
+            <div class="result">
+              <div class="result-img-wrap" id="resultImgWrap">
+                <div class="result-placeholder">
+                  실제로 작동하지는 않습니다.
+                </div>
+              </div>
+              <div>
+                <div class="result-body-title" id="resultTitle">AI 네일 무드 예시</div>
+                <div class="result-body-text" id="resultText">
+                  실제 서비스에서는 이 화면에서 바로  
+                  “이 디자인으로 샵 견적 받기”까지 이어질 예정입니다.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="small-foot">
+            * 정식 버전에서는 사진 업로드 + 텍스트 입력 기반의 진짜 AI 네일 생성 기능이 붙을 예정입니다.
+          </div>
+        </div>
+
+        <div class="visual-panel">
+          <div class="visual-bg-circle"></div>
+          <div class="visual-inner-frame">
+            <!-- TODO: 노트북 + 네일아트 UI 조합 이미지로 교체 -->
+            <img src="여자.jpg" alt="노트북으로 AI 네일 디자인을 구성하는 장면" />
+            <div class="visual-caption">
+              <span>노트북에서 네일 무드를 꾸며보는 화면 콘셉트</span>
+              <span class="caption-tag">Concept</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ALERT / WAITLIST -->
+    <section id="s4">
+      <div class="section-inner reverse">
+        <div>
+          <h2 class="section-heading">출시 알림 + 얼리버드 혜택</h2>
+          <p class="section-sub">
+            글램나우가 실제로 출시되면, 가장 먼저 써보고 싶다면<br/>
+            간단한 질문과 함께 이메일만 남겨 주세요.
+          </p>
+
+          <div class="form-block">
+            <form id="waitlistForm">
+              <div class="question-block">
+                <div class="question-label">출시되면 한 번 써보고 싶으신가요?</div>
+                <div class="radio-row">
+                  <label><input type="radio" name="intent" value="매우 그렇다" required /> 매우 그렇다</label>
+                  <label><input type="radio" name="intent" value="그렇다" /> 그렇다</label>
+                  <label><input type="radio" name="intent" value="보통이다" /> 보통이다</label>
+                  <label><input type="radio" name="intent" value="잘 모르겠다" /> 잘 모르겠다</label>
+                </div>
+              </div>
+
+              <div class="question-block">
+                <div class="question-label">네일 예약할 때 제일 불편했던 점 (선택)</div>
+                <textarea name="painPoint" rows="2" placeholder="한 줄만 적어주셔도 좋아요."></textarea>
+              </div>
+
+              <div class="question-block">
+                <div class="question-label">출시 알림 받을 이메일 (필수)</div>
+                <input type="email" name="email" placeholder="example@email.com" required />
+              </div>
+
+              <div class="form-note">
+                * 입력해 주신 정보는 출시 알림 및 혜택 안내용으로만 사용되며,<br/>
+                &nbsp;&nbsp;언제든지 삭제 요청이 가능합니다.
+              </div>
+
+              <div class="submit-row">
+                <button type="submit" class="btn-primary">
+                  출시 알림 신청하기
+                </button>
+                <div class="submit-status" id="submitStatus">
+                  신청 내역은 모아볼 예정입니다.
+                </div>
+              </div>
+            </form>
+            <div class="small-foot">
+              
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-panel">
+          <div class="visual-bg-circle"></div>
+          <div class="visual-inner-frame">
+            <!-- TODO: 달력 + 네일 예약 느낌의 심플한 흑백 이미지로 교체 -->
+            <img src="흠.png" alt="캘린더와 네일 예약 알림 느낌의 이미지" />
+            <div class="visual-caption">
+              <span>관심 사용자 우선 초대 화면 콘셉트</span>
+              <span class="caption-tag">Coming soon</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 탭 클릭 시 해당 섹션으로 스크롤
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // AI 체험 상태 관리
+    const state = { color: null, length: null, mood: null };
+    const chips = document.querySelectorAll('.chip');
+    const statusText = document.getElementById('statusText');
+    const generateBtn = document.getElementById('generateBtn');
+    const resultImgWrap = document.getElementById('resultImgWrap');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultText = document.getElementById('resultText');
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const group = chip.dataset.group;
+        const value = chip.dataset.value;
+
+        document.querySelectorAll('.chip[data-group="' + group + '"]').forEach(c => {
+          c.classList.remove('selected');
+        });
+
+        chip.classList.add('selected');
+        state[group] = value;
+        updateStatus();
+      });
+    });
+
+    function updateStatus() {
+      if (!state.color || !state.length || !state.mood) {
+        statusText.textContent = '색감·길이·무드를 모두 선택해 주세요.';
+      } else {
+        statusText.textContent = '이제 “이 조합으로 예시 보기” 버튼을 눌러보세요.';
+      }
+    }
+
+    // 샘플 이미지 매핑 (나중에 진짜 네일 예시 이미지로 교체 가능)
+    const sampleImages = {
+      nude_daily:  'https://placehold.co/600x400/e0c0a4/ffffff?text=NUDE+DAILY',
+      nude_office: 'https://placehold.co/600x400/e0b89a/ffffff?text=NUDE+OFFICE',
+      cool_minimal:'https://placehold.co/600x400/c0c5d8/ffffff?text=COOL+MINIMAL',
+      dark_point:  'https://placehold.co/600x400/413635/ffffff?text=DARK+POINT',
+      mix_point:   'https://placehold.co/600x400/d2c0bc/ffffff?text=MIX+POINT',
+      default:     'https://placehold.co/600x400/f3f3f3/777777?text=GLAMNOW+AI'
+    };
+
+    function pickSampleImage() {
+      const { color, mood } = state;
+      if (color === 'nude' && mood === 'daily') return sampleImages.nude_daily;
+      if (color === 'nude' && mood === 'office') return sampleImages.nude_office;
+      if (color === 'cool' && mood === 'minimal') return sampleImages.cool_minimal;
+      if (color === 'dark' && mood === 'point') return sampleImages.dark_point;
+      if (color === 'mix'  && mood === 'point') return sampleImages.mix_point;
+      return sampleImages.default;
+    }
+
+    function buildSummaryText() {
+      const colorMap = {
+        nude: '누드/시럽 계열',
+        cool: '쿨/그레이 계열',
+        dark: '딥한 다크 계열',
+        mix:  '포인트 믹스 컬러'
+      };
+      const lengthMap = {
+        short:  '짧은 길이',
+        medium: '중간 길이',
+        long:   '긴 길이'
+      };
+      const moodMap = {
+        daily:   '데일리 느낌',
+        point:   '포인트 느낌',
+        office:  '오피스용',
+        minimal: '미니멀 무드'
+      };
+
+      return `${colorMap[state.color] || ''}, ${lengthMap[state.length] || ''}에  
+${moodMap[state.mood] || ''} 조합을 추천해볼게요.`;
+    }
+
+    generateBtn.addEventListener('click', () => {
+      if (!state.color || !state.length || !state.mood) {
+        statusText.textContent = '모든 옵션을 선택한 뒤 다시 눌러주세요.';
+        statusText.style.color = '#b91c1c';
+        setTimeout(() => {
+          statusText.style.color = 'var(--text-sub)';
+          updateStatus();
+        }, 1500);
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = '예시 생성 중...';
+
+      setTimeout(() => {
+        const imgUrl = pickSampleImage();
+        resultImgWrap.innerHTML = `<img src="${imgUrl}" alt="AI 네일 무드 예시" />`;
+        resultTitle.textContent = '이런 무드의 네일이 어울릴 것 같아요';
+        resultText.textContent = buildSummaryText();
+
+        generateBtn.disabled = false;
+        generateBtn.textContent = '이 조합으로 예시 보기';
+        statusText.textContent = '이 화면은 실제 서비스 느낌을 보여주는 데모입니다.';
+      }, 700);
+    });
+
+    // 출시 알림 폼
+    const waitlistForm = document.getElementById('waitlistForm');
+    const submitStatus = document.getElementById('submitStatus');
+
+    waitlistForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(waitlistForm);
+      const data = Object.fromEntries(formData.entries());
+
+      console.log('📩 신규 알림 신청:', data);
+      // TODO: 여기서 EmailJS / 백엔드로 hsjs1378@korea.ac.kr에 실제 전송 연동
+
+      submitStatus.textContent = '신청이 접수되었습니다! 출시 시 메일로 먼저 알려드릴게요.';
+      waitlistForm.reset();
+
+      setTimeout(() => {
+        submitStatus.textContent = '신청 내역은 hsjs1378@korea.ac.kr 로 모아볼 예정입니다.';
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
